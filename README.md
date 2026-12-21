@@ -58,3 +58,15 @@ In addition to creating the project, this module will enable project services, c
 | <a name="output_billing_account_status"></a> [billing\_account\_status](#output\_billing\_account\_status) | Google Billing Account Status (string) |
 | <a name="output_budget_names"></a> [budget\_names](#output\_budget\_names) | List of Billing Account Budget Names (list) |
 <!-- END_TF_DOCS -->
+
+## Using this module with an AI agent
+
+Altissimo publishes an [agent skill](https://github.com/altissimo-hq/agent-skills) for its
+Terraform modules. It teaches AI coding agents how this module behaves, what to check
+before an apply, how to upgrade it, and how to report a problem.
+
+- **Claude Code:** `/plugin marketplace add altissimo-hq/agent-skills`, then
+  `/plugin install terraform-modules@altissimo-skills`
+- **Codex:** `codex plugin marketplace add https://github.com/altissimo-hq/agent-skills.git`,
+  then `codex plugin add terraform-modules@altissimo-skills`
+- **Other agents:** see the [agent-skills README](https://github.com/altissimo-hq/agent-skills#readme).
