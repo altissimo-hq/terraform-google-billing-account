@@ -16,7 +16,7 @@ data "external" "gcloud_billing_budgets_list" {
     "bash",
     "${path.module}/scripts/gcloud.sh",
     var.gcloud_command,
-    "--project=${var.billing_project_id}",
+    "--project=${var.billing_project_id == null ? "" : var.billing_project_id}",
     "billing",
     "budgets",
     "list",

@@ -1,10 +1,52 @@
 # Altissimo - Google Billing Account (Terraform Module)
 
-The repo contains a terraform module for managing an existing Google Cloud Platform (GCP) billing account.
-
-In addition to creating the project, this module will enable project services, create service accounts, and manage the project IAM policy.
+The repo contains a terraform module for managing an **existing** Google Cloud billing account: its IAM policy and its budgets. It doesn't create billing accounts.
 
 `altissimo-hq/terraform-google-billing-account`
+
+## Usage
+
+```hcl
+# Needed when Terraform runs with user credentials (gcloud auth
+# application-default login): the Cloud Billing and Budgets APIs need a quota
+# project with both APIs enabled. Use an aliased provider so the rest of the
+# config doesn't bill its API calls to this project.
+provider "google" {
+  alias                 = "billing"
+  billing_project       = "my-billing-project"
+  user_project_override = true
+}
+
+module "billing_account" {
+  source  = "altissimo-hq/billing-account/google"
+  version = "~> 2.0"
+  providers = {
+    google = google.billing
+  }
+
+  billing_account_name = "My Billing Account" # or billing_account_id, not both
+
+  budgets = {
+    "Monthly Budget" = {
+      amount               = 500
+      alert_spent_percents = [0.5, 0.9, 1.0]
+    }
+  }
+
+  # Optional and authoritative: replaces every role on the billing account.
+  iam_policy = {
+    "roles/billing.admin" = ["user:admin@example.com"]
+  }
+}
+```
+
+## Things to know
+
+* **One of `billing_account_id` or `billing_account_name`.** Give exactly one. The display name is free text, so the ID is the safer key.
+* **Provider settings come from the caller.** The module has no `provider` block of its own (since 2.0.0), so it uses your `google` provider's credentials and settings, and works with `count`, `for_each` and `depends_on`. With user credentials, pass a provider with `billing_project` and `user_project_override = true`, as above. Prefer an aliased provider: setting them on your default provider sends every API call in the config through that project, which then needs every API the config uses. Without them, a service account's own project is used as the quota project.
+* **`iam_policy` is authoritative.** When set, it replaces every role on the billing account, so list every billing admin and user to keep, and read the plan. Leave it `null` (the default since 2.0.0) to leave the account's IAM alone.
+* **Budgets** are built with the [`project-factory` budget submodule](https://registry.terraform.io/modules/terraform-google-modules/project-factory/google/latest/submodules/budget), pinned to an exact version. Alerts default to 50%, 70% and 100%.
+* **`gcloud_command`** (optional) runs `gcloud billing budgets list` to output the names of every budget on the account, including ones Terraform doesn't manage. It needs `billing_project_id` as the quota project.
 
 ---
 
@@ -27,7 +69,7 @@ In addition to creating the project, this module will enable project services, c
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
-| <a name="module_budget"></a> [budget](#module\_budget) | terraform-google-modules/project-factory/google//modules/budget | n/a |
+| <a name="module_budget"></a> [budget](#module\_budget) | terraform-google-modules/project-factory/google//modules/budget | 18.4.0 |
 
 ## Resources
 
@@ -44,10 +86,10 @@ In addition to creating the project, this module will enable project services, c
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_billing_account_id"></a> [billing\_account\_id](#input\_billing\_account\_id) | Google Billing Account ID (one of billing\_account\_id or billing\_account\_name must be specified) | `string` | `null` | no |
 | <a name="input_billing_account_name"></a> [billing\_account\_name](#input\_billing\_account\_name) | Google Billing Account Display Name (one of billing\_account\_id or billing\_account\_name must be specified) | `string` | `null` | no |
-| <a name="input_billing_project_id"></a> [billing\_project\_id](#input\_billing\_project\_id) | Project ID for the project that will be used to call the Cloud Billing API. | `string` | n/a | yes |
+| <a name="input_billing_project_id"></a> [billing\_project\_id](#input\_billing\_project\_id) | Project used as the quota project for the gcloud budget list (gcloud\_command).<br/>Required only when gcloud\_command is set. The Terraform resources use the<br/>caller's google provider; see the README for the billing\_project and<br/>user\_project\_override settings it needs. | `string` | `null` | no |
 | <a name="input_budgets"></a> [budgets](#input\_budgets) | Map of Budgets to create | <pre>map(object({<br/>    alert_pubsub_topic               = optional(string),<br/>    alert_spend_basis                = optional(string),<br/>    alert_spent_percents             = optional(list(number)),<br/>    amount                           = number<br/>    calendar_period                  = optional(string)<br/>    credit_types_treatment           = optional(string)<br/>    custom_period_end_date           = optional(string)<br/>    custom_period_start_date         = optional(string)<br/>    labels                           = optional(map(string))<br/>    monitoring_notification_channels = optional(list(string))<br/>    projects                         = optional(list(string))<br/>    services                         = optional(list(string))<br/>  }))</pre> | `{}` | no |
 | <a name="input_gcloud_command"></a> [gcloud\_command](#input\_gcloud\_command) | Path to the gcloud cli. Set to the path to the gcloud cli (this will be "gcloud"<br/>for most users, or "/path/to/gcloud" if you have installed it in a non-standard<br/>location). Defaults to null, which disables the gcloud query as well as the<br/>ability to output a list of unmanaged budgets. | `string` | `null` | no |
-| <a name="input_iam_policy"></a> [iam\_policy](#input\_iam\_policy) | IAM policy to apply to the billing account | `map(list(string))` | `{}` | no |
+| <a name="input_iam_policy"></a> [iam\_policy](#input\_iam\_policy) | Authoritative IAM policy for the billing account: a map of role to members.<br/>It replaces every role on the account, so list every admin and user to keep.<br/>null (the default) leaves the account's IAM policy unmanaged. | `map(list(string))` | `null` | no |
 
 ## Outputs
 
