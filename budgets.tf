@@ -1,6 +1,7 @@
 module "budget" {
   for_each        = var.budgets
   source          = "terraform-google-modules/project-factory/google//modules/budget"
+  version         = "18.4.0"
   billing_account = local.billing_account_id
   display_name    = each.key
   amount          = each.value.amount
