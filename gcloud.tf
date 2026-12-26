@@ -38,7 +38,7 @@ locals {
   # Retrieve the list of Billing Account Budgets from gcloud
   gcloud_budgets = var.gcloud_command == null ? null : jsondecode(data.external.gcloud_billing_budgets_list[0].result.data)
 
-  # Generate a list of billing accoun budget names
+  # Generate a list of billing account budget names
   gcloud_budget_names = var.gcloud_command == null ? null : [for budget in local.gcloud_budgets : budget.displayName]
 }
 
