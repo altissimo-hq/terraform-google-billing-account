@@ -12,3 +12,8 @@ output "billing_account_status" {
   description = "Google Billing Account Status (string)"
   value       = data.google_billing_account.account.open == true ? "open" : "closed"
 }
+
+output "budgets" {
+  description = "Resource names of the budgets this module manages, keyed by display name (billingAccounts/{id}/budgets/{id})"
+  value       = { for name, budget in module.budget : name => budget.name }
+}

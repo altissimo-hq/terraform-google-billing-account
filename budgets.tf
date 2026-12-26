@@ -6,13 +6,13 @@ module "budget" {
   display_name    = each.key
   amount          = each.value.amount
 
-  alert_pubsub_topic               = try(each.value.alert_pubsub_topic, null)
-  alert_spend_basis                = try(each.value.alert_spend_basis, "CURRENT_SPEND")
-  alert_spent_percents             = each.value.alert_spent_percents == null ? [0.5, 0.7, 1] : each.value.alert_spent_percents
-  calendar_period                  = try(each.value.calendar_period, null)
-  credit_types_treatment           = try(each.value.credit_types_treatment, "INCLUDE_ALL_CREDITS")
-  custom_period_end_date           = try(each.value.custom_period_end_date, null)
-  custom_period_start_date         = try(each.value.custom_period_start_date, null)
+  alert_pubsub_topic               = each.value.alert_pubsub_topic
+  alert_spend_basis                = coalesce(each.value.alert_spend_basis, "CURRENT_SPEND")
+  alert_spent_percents             = coalesce(each.value.alert_spent_percents, [0.5, 0.7, 1])
+  calendar_period                  = each.value.calendar_period
+  credit_types_treatment           = coalesce(each.value.credit_types_treatment, "INCLUDE_ALL_CREDITS")
+  custom_period_end_date           = each.value.custom_period_end_date
+  custom_period_start_date         = each.value.custom_period_start_date
   labels                           = each.value.labels == null ? {} : each.value.labels
   monitoring_notification_channels = each.value.monitoring_notification_channels == null ? [] : each.value.monitoring_notification_channels
   projects                         = each.value.projects == null ? [] : each.value.projects
@@ -20,7 +20,13 @@ module "budget" {
 }
 
 variable "budgets" {
-  description = "Map of Budgets to create"
+  description = <<-EOT
+    Budgets to create, keyed by display name. amount is in the billing account's
+    currency. projects takes project IDs (empty: the whole account), services takes
+    service IDs without the services/ prefix (e.g. 6F81-5844-456A for Compute Engine;
+    empty: all services). Alerts default to 50%, 70% and 100% of current spend,
+    counting all credits.
+  EOT
   type = map(object({
     alert_pubsub_topic               = optional(string),
     alert_spend_basis                = optional(string),
