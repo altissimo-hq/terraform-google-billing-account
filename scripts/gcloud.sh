@@ -8,13 +8,5 @@
 # define the command to run
 CMD="${*} --format=json"
 
-# run the command and capture the output
-# DATA=$(${CMD})
-
-# return the output as a JSON string
-# jq -n --arg data "${DATA}" '{"data": $data}'
-
-# the above solution runs into "Argument list too long" error when the input is too large
-
-# this solution compacts the output and can handle large inputs
+# compact the output so large responses don't hit "Argument list too long"
 ${CMD} | jq -c | jq -R '{"data": .}'
