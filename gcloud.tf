@@ -46,3 +46,8 @@ output "budget_names" {
   description = "List of Billing Account Budget Names (list)"
   value       = local.gcloud_budget_names
 }
+
+output "unmanaged_budgets" {
+  description = "Billing account budgets that exist but are not managed by Terraform (list of strings, null if gcloud_command is null)"
+  value       = var.gcloud_command == null ? null : sort(setsubtract(local.gcloud_budget_names, keys(var.budgets)))
+}

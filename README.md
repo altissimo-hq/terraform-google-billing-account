@@ -117,6 +117,7 @@ module "billing_account" {
 | <a name="output_billing_account_status"></a> [billing\_account\_status](#output\_billing\_account\_status) | Google Billing Account Status (string) |
 | <a name="output_budget_names"></a> [budget\_names](#output\_budget\_names) | List of Billing Account Budget Names (list) |
 | <a name="output_budgets"></a> [budgets](#output\_budgets) | Resource names of the budgets this module manages, keyed by display name (billingAccounts/{id}/budgets/{id}) |
+| <a name="output_unmanaged_budgets"></a> [unmanaged\_budgets](#output\_unmanaged\_budgets) | Billing account budgets that exist but are not managed by Terraform (list of strings, null if gcloud\_command is null) |
 <!-- END_TF_DOCS -->
 
 ## Using this module with an AI agent

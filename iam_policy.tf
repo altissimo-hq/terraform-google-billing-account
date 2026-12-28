@@ -3,7 +3,10 @@
 data "google_iam_policy" "billing_account" {
   count = var.iam_policy == null ? 0 : 1
   dynamic "binding" {
-    for_each = var.iam_policy
+    for_each = {
+      for role, members in var.iam_policy : role => members
+      if length(members) > 0
+    }
     content {
       role    = binding.key
       members = binding.value
