@@ -15,5 +15,5 @@ output "billing_account_status" {
 
 output "budgets" {
   description = "Resource names of the budgets this module manages, keyed by display name (billingAccounts/{id}/budgets/{id})"
-  value       = { for name, budget in module.budget : name => budget.name }
+  value       = { for name, budget in google_billing_budget.budget : name => budget.name }
 }

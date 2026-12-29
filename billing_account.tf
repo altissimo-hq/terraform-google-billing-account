@@ -11,5 +11,9 @@ data "google_billing_account" "account" {
       condition     = (var.billing_account_id != null) != (var.billing_account_name != null)
       error_message = "Only one of billing_account_id or billing_account_name may be specified."
     }
+    precondition {
+      condition     = var.iam_policy == null || length(var.iam_members) == 0
+      error_message = "Only one of iam_policy or iam_members may be specified."
+    }
   }
 }
