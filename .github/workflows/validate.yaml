@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   validate:
-    name: 'terraform validate (google ${{ matrix.google_version }})'
+    name: 'terraform validate & test (google ${{ matrix.google_version }})'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -44,3 +44,4 @@ jobs:
       - run: terraform fmt -check -recursive
       - run: terraform init -backend=false
       - run: terraform validate
+      - run: terraform test
